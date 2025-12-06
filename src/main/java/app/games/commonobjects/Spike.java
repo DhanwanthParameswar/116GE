@@ -1,6 +1,7 @@
 package app.games.commonobjects;
 
 import app.display.common.SpriteLocation;
+import app.gameengine.model.gameobjects.DynamicGameObject;
 import app.gameengine.model.gameobjects.StaticGameObject;
 
 public class Spike extends StaticGameObject {
@@ -16,6 +17,11 @@ public class Spike extends StaticGameObject {
     @Override
     public boolean isSolid() {
         return false;
+    }
+
+    @Override
+    public void collideWithDynamicObject(DynamicGameObject otherObject) {
+        if (otherObject.isPlayer()) otherObject.destroy();
     }
 
 }

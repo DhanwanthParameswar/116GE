@@ -1,13 +1,13 @@
 package app.tests;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Vector;
 
+import app.gameengine.model.datastructures.LinkedListNode;
+import app.gameengine.utils.PathfindingUtils;
+import app.games.SampleGame;
+import app.games.commonobjects.Wall;
 import org.junit.Test;
 
 import app.gameengine.Level;
@@ -40,6 +40,8 @@ import app.games.topdownobjects.EnemyHomingProjectile;
 import app.games.topdownobjects.Minotaur;
 import app.games.topdownobjects.Sorcerer;
 import app.games.topdownobjects.TopDownLevel;
+
+import static org.junit.Assert.*;
 
 public class TestTask4 {
 
@@ -359,6 +361,83 @@ public class TestTask4 {
         level = LevelParser.parseLevel(game, "testing/medium.csv");
         assertNotNull(level);
         assertTrue(level instanceof TopDownLevel);
+    }
+
+    @Test
+public void testFindPathAvoidWalls(){
+        SampleGame game = new SampleGame();
+        Level level = new RoguelikeLevel(game, 20, 20, "test");
+        Vector2D s1 = new Vector2D(1, 1);
+        Vector2D e1 = new Vector2D(1, 2);
+        LinkedListNode<Vector2D> p1 = PathfindingUtils.findPathAvoidWalls(level, s1, e1);
+        assertNotNull(p1);
+        TestUtils.validatePath(p1);
+        assertEquals(s1, p1.getValue());
+        assertNotNull(p1.getNext());
+        assertEquals(e1, p1.getNext().getValue());
+        assertNull(p1.getNext().getNext());
+        Vector2D s2 = new Vector2D(1, 1);
+        Vector2D e2 = new Vector2D(1, 11);
+        LinkedListNode<Vector2D> p2 = PathfindingUtils.findPathAvoidWalls(level, s2, e2);
+        assertNotNull(p2);
+        TestUtils.validatePath(p2);
+        assertEquals(s2, p2.getValue());
+        LinkedListNode<Vector2D> current = p2;
+        int count = 0;
+        while(current.getNext() != null){
+            count++;
+            current = current.getNext();
+        }
+        assertEquals(e2, current.getValue());
+        assertEquals(10, count);
+        Vector2D wall = new Vector2D(5, 5);
+        level.getStaticObjects().add(new Wall(5, 5));
+        Vector2D s3 = new Vector2D(4, 5);
+        Vector2D e3 = new Vector2D(6, 5);
+        LinkedListNode<Vector2D> p3 = PathfindingUtils.findPathAvoidWalls(level, s3, e3);
+        assertNotNull(p3);
+        TestUtils.validatePath(p3);
+        current = p3;
+        while(current != null) {
+            Vector2D pos = current.getValue();
+            assertFalse(pos.equals(wall));
+            current = current.getNext();
+        }
+        level = new RoguelikeLevel(game, 3, 3, "test2");
+        level.getStaticObjects().add(new Wall(1, 0));
+        level.getStaticObjects().add(new Wall(1, 1));
+        level.getStaticObjects().add(new Wall(1, 2));
+        Vector2D s = new Vector2D(0, 1);
+        Vector2D e = new Vector2D(2, 1);
+        LinkedListNode<Vector2D> p = PathfindingUtils.findPathAvoidWalls(level, s, e);
+        assertNull(p);
+        Level emptyLevel = new RoguelikeLevel(game, 5, 5, "empty");
+        Vector2D same = new Vector2D(2, 2);
+        LinkedListNode<Vector2D> pSame = PathfindingUtils.findPathAvoidWalls(emptyLevel, same, same);
+        assertNotNull(pSame);
+        TestUtils.validatePath(pSame);
+        assertEquals(same, pSame.getValue());
+        assertNull(pSame.getNext());
+
+        Vector2D sDiag = new Vector2D(1, 1);
+        Vector2D eDiag = new Vector2D(3, 3);
+        LinkedListNode<Vector2D> pDiag = PathfindingUtils.findPathAvoidWalls(emptyLevel, sDiag, eDiag);
+        assertNotNull(pDiag);
+        TestUtils.validatePath(pDiag);
+        assertEquals(sDiag, pDiag.getValue());
+        LinkedListNode<Vector2D> currDiag = pDiag;
+        while(currDiag.getNext() != null) {
+            currDiag = currDiag.getNext();
+        }
+        assertEquals(eDiag, currDiag.getValue());
+
+        Vector2D sFloat = new Vector2D(1.5, 1.5);
+        Vector2D eFloat = new Vector2D(2.5, 2.5);
+        Vector2D sExpected = new Vector2D(1, 1);
+        LinkedListNode<Vector2D> pFloat = PathfindingUtils.findPathAvoidWalls(emptyLevel, sFloat, eFloat);
+        assertNotNull(pFloat);
+        TestUtils.validatePath(pFloat);
+        assertEquals(sExpected, pFloat.getValue());
     }
 
 }

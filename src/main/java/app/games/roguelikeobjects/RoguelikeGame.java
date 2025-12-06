@@ -1,13 +1,12 @@
 package app.games.roguelikeobjects;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
+import java.util.*;
 
 import app.gameengine.Game;
 import app.gameengine.Level;
 import app.gameengine.LevelParser;
 import app.gameengine.model.physics.Vector2D;
+import app.gameengine.utils.GameUtils;
 import app.gameengine.utils.Randomizer;
 
 /**
@@ -114,20 +113,38 @@ public class RoguelikeGame extends Game {
      * Randomly generate each level within the game, and load the starting level.
      */
     private void generateMap() {
-        RoguelikeLevel start = getNextLevelToGenerate();
-        Vector2D position = new Vector2D(0, 0);
-        start.initialize(position);
-        this.addLevel(start);
+        Vector2D start = getRandomStartingPosition();
+        Stack<Vector2D> stack = new Stack<>();
+        ArrayList<Vector2D> visited = new ArrayList<>();
+        RoguelikeLevel startLevel = getNextLevelToGenerate();
+        startLevel.initialize(start);
+        this.addLevel(startLevel);
+        this.roomsGenerated++;
+        visited.add(start);
+        stack.push(start);
+        while (!stack.isEmpty() && this.roomsGenerated<this.maxRooms){
+            Vector2D loc = stack.pop();
+            RoguelikeLevel currentLevel = this.levelMap.get(loc.toString());
+            ArrayList<Vector2D> directions = new ArrayList<>(DIRECTIONS);
+            ArrayList<Vector2D> randomDirections = Randomizer.shuffleArrayList(directions);
+            for (Vector2D dir : randomDirections){
+                if (this.roomsGenerated >= this.maxRooms)break;
+                Vector2D neighborPos = Vector2D.add(loc, dir);
+                if(GameUtils.isInBounds(neighborPos,this.mapSize) && !visited.contains(neighborPos)) {
+                    RoguelikeLevel newLevel = getNextLevelToGenerate();
+                    newLevel.initialize(neighborPos);
+                    this.addLevel(newLevel);
+                    this.roomsGenerated++;
+                    currentLevel.openDoor(newLevel);
+                    newLevel.openDoor(currentLevel);
+                    visited.add(neighborPos);
+                    stack.push(neighborPos);
+                }
+            }
 
-        RoguelikeLevel bossRoom = RoguelikeLevelFactory.getBossLevel(this);
-        position = new Vector2D(1, 0);
-        bossRoom.initialize(position);
-        this.addLevel(bossRoom);
 
-        start.openDoor(bossRoom);
-        bossRoom.openDoor(start);
-
-        this.loadLevel(start);
+        }
+        this.loadLevel(startLevel);
     }
 
     private Vector2D getRandomStartingPosition() {

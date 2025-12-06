@@ -4,6 +4,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 
 import app.display.common.SpriteLocation;
+import app.gameengine.model.ai.Decision;
+import app.gameengine.model.ai.DecisionTree;
+import app.gameengine.model.ai.roguelike.MoveTowardPlayer;
+import app.gameengine.model.ai.roguelike.MoveTowardPlayerAvoidWalls;
+import app.gameengine.model.datastructures.BinaryTreeNode;
 
 public class Minotaur extends Enemy {
 
@@ -11,6 +16,10 @@ public class Minotaur extends Enemy {
         super(x, y, maxHP, strength);
         this.spriteSheetFilename = "MiniWorldSprites/Characters/Monsters/Orcs/Minotaur.png";
         this.defaultSpriteLocation = new SpriteLocation(0, 0);
+
+        BinaryTreeNode<Decision> root = new BinaryTreeNode<>(new MoveTowardPlayerAvoidWalls(this, "Move"), null, null);
+        DecisionTree tree = new DecisionTree(root);
+        this.setDecisionTree(tree);
     }
 
     public Minotaur(double x, double y) {

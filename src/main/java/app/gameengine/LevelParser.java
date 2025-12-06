@@ -11,9 +11,10 @@ import app.gameengine.model.gameobjects.DynamicGameObject;
 import app.gameengine.model.gameobjects.StaticGameObject;
 import app.games.commonobjects.*;
 import app.games.mario.*;
-import app.games.topdownobjects.Demon;
-import app.games.topdownobjects.TopDownLevel;
-import app.games.topdownobjects.Tower;
+import app.games.roguelikeobjects.DirectionalWall;
+import app.games.roguelikeobjects.Marker;
+import app.games.roguelikeobjects.RoguelikeLevel;
+import app.games.topdownobjects.*;
 
 /**
  * Static class for creating levels from formatted csv files.
@@ -52,6 +53,9 @@ public class LevelParser {
         }
         else if (levelType.equals("TopDownLevel")) {
             level = new TopDownLevel(game, Integer.parseInt(list.get(0).get(2)), Integer.parseInt(list.get(0).get(3)), list.get(0).get(1));
+        }
+        else if (levelType.equals("RoguelikeLevel")) {
+            level = new RoguelikeLevel(game, Integer.parseInt(list.get(0).get(2)), Integer.parseInt(list.get(0).get(3)), list.get(0).get(1));
         }
         else {
             return null;
@@ -127,6 +131,12 @@ public class LevelParser {
                 return new Tower(x, y);
             case "Goomba":
                 return new Goomba(x, y);
+            case "Minotaur":
+                return new Minotaur(x, y, Integer.parseInt(split.get(4)), Integer.parseInt(split.get(5)));
+            case "Archer":
+                return new Archer(x, y, Integer.parseInt(split.get(4)), Integer.parseInt(split.get(5)));
+            case "Sorcerer":
+                return new Sorcerer(x, y, Integer.parseInt(split.get(4)), Integer.parseInt(split.get(5)));
             case "Koopa":
                 return new Koopa(x, y);
             default:
@@ -170,6 +180,8 @@ public class LevelParser {
                 return new Block(x, y, split.get(1));
             case "Wall":
                 return new Wall(x, y);
+            case "DirectionalWall":
+                return new DirectionalWall(x, y, level);
             case "Goal":
                 return new Goal(x, y, game);
             case "InfoNode":
@@ -180,6 +192,12 @@ public class LevelParser {
                 return new MagicPickup(x, y, game);
             case "PotionPickup":
                 return new PotionPickup(x, y, Integer.parseInt(split.get(4)), game);
+            case "Spike":
+                return new Spike(x, y);
+            case "Potion":
+                return new Potion(x, y, Integer.parseInt(split.get(4)));
+            case "Marker":
+                return new Marker(x, y, split.get(4));
             default:
                 String line = String.join(",", split);
                 System.out.println("** Static object for line \"" + line + "\" could not be read **");

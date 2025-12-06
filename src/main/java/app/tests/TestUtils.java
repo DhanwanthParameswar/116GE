@@ -3,6 +3,7 @@ package app.tests;
 import app.gameengine.Level;
 import app.gameengine.model.datastructures.LinkedListNode;
 import app.gameengine.model.gameobjects.Player;
+import app.gameengine.model.physics.Vector2D;
 import org.junit.Test;
 
 import static org.junit.Assert.*;
@@ -30,5 +31,20 @@ public class TestUtils {
 
         assertNull(c1);
         assertNull(c2);
+    }
+
+    public static void validatePath(LinkedListNode<Vector2D> path) {
+        if (path ==null) return;
+
+        LinkedListNode<Vector2D> current = path;
+        while(current.getNext() != null) {
+            Vector2D p1 = current.getValue();
+            Vector2D p2 = current.getNext().getValue();
+            assertEquals(p1.getX(), Math.floor(p1.getX()), 0.001);
+            assertEquals(p1.getY(), Math.floor(p1.getY()), 0.001);
+            double dist = Vector2D.manhattanDistance(p1, p2);
+            assertEquals(1.0, dist, 0.001);
+            current = current.getNext();
+        }
     }
 }

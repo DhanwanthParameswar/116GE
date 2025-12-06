@@ -1,6 +1,11 @@
 package app.games.topdownobjects;
 
 import app.display.common.SpriteLocation;
+import app.gameengine.model.ai.Decision;
+import app.gameengine.model.ai.DecisionTree;
+import app.gameengine.model.ai.roguelike.MoveTowardPlayer;
+import app.gameengine.model.ai.roguelike.ShootPlayer;
+import app.gameengine.model.datastructures.BinaryTreeNode;
 import app.gameengine.model.gameobjects.Agent;
 import app.gameengine.model.gameobjects.DynamicGameObject;
 
@@ -12,6 +17,14 @@ public class Tower extends Agent {
         super(x, y, 10);
         this.spriteSheetFilename = "MiniWorldSprites/Buildings/Lime/LimeTower.png";
         this.defaultSpriteLocation = new SpriteLocation(0, 1);
+        BinaryTreeNode<Decision> root = new BinaryTreeNode<>(new ShootPlayer(this, "Move", 1.5), null, null);
+        DecisionTree tree = new DecisionTree(root);
+        this.setDecisionTree(tree);
+    }
+
+    @Override
+    public boolean isSolid(){
+        return true;
     }
 
     @Override
